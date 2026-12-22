@@ -175,6 +175,9 @@ def main() -> None:
 
     stop_existing_instance()
 
+    if hasattr(glfw, "PLATFORM_X11") and hasattr(glfw, "init_hint"):
+        glfw.init_hint(glfw.PLATFORM, glfw.PLATFORM_X11)
+
     if not glfw.init():
         raise RuntimeError("GLFW başlatılamadı.")
 

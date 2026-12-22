@@ -18,18 +18,28 @@ for arg in "$@"; do
 done
 
 MISSING_PKGS=()
-command -v pactl >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
-command -v parec >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
-command -v playerctl >/dev/null 2>&1 || MISSING_PKGS+=(playerctl)
-command -v python3 >/dev/null 2>&1 || MISSING_PKGS+=(python3)
-python3 -m venv --help >/dev/null 2>&1 || MISSING_PKGS+=(python3-venv)
-python3 -c "import tkinter" >/dev/null 2>&1 || MISSING_PKGS+=(python3-tk)
+if command -v apt-get >/dev/null 2>&1; then
+    command -v pactl >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
+    command -v parec >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
+    command -v playerctl >/dev/null 2>&1 || MISSING_PKGS+=(playerctl)
+    command -v python3 >/dev/null 2>&1 || MISSING_PKGS+=(python3)
+    python3 -m venv --help >/dev/null 2>&1 || MISSING_PKGS+=(python3-venv)
+    python3 -c "import tkinter" >/dev/null 2>&1 || MISSING_PKGS+=(python3-tk)
+elif command -v dnf >/dev/null 2>&1; then
+    command -v pactl >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
+    command -v parec >/dev/null 2>&1 || MISSING_PKGS+=(pulseaudio-utils)
+    command -v playerctl >/dev/null 2>&1 || MISSING_PKGS+=(playerctl)
+    command -v python3 >/dev/null 2>&1 || MISSING_PKGS+=(python3)
+    python3 -c "import tkinter" >/dev/null 2>&1 || MISSING_PKGS+=(python3-tkinter)
+fi
 
 if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
     echo "Eksik sistem paketleri kuruluyor: ${MISSING_PKGS[*]}"
     if command -v apt-get >/dev/null 2>&1; then
         sudo apt-get update
         sudo apt-get install -y "${MISSING_PKGS[@]}" libgl1-mesa-dev libglfw3 x11-utils
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y "${MISSING_PKGS[@]}" mesa-libGL-devel glfw xdpyinfo xprop
     else
         echo "Lütfen şu paketleri dağıtımınızın paket yöneticisiyle kurun: ${MISSING_PKGS[*]}"
         exit 1
