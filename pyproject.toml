@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "audio-wall"
-version = "0.2.0"
+version = "0.2.1"
 description = "Müzik ritmine duyarlı, çoklu monitör destekli GLSL kenar ışığı (Linux X11)"
 readme = "README.md"
 license = { text = "MIT" }

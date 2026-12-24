@@ -33,6 +33,16 @@ elif command -v dnf >/dev/null 2>&1; then
     python3 -c "import tkinter" >/dev/null 2>&1 || MISSING_PKGS+=(python3-tkinter)
 fi
 
+if ! /usr/bin/python3 -c "import gi; gi.require_version('Gtk', '3.0'); gi.require_version('Gdk', '3.0'); gi.require_version('WebKit2', '4.1')" >/dev/null 2>&1 \
+   && ! /usr/bin/python3 -c "import gi; gi.require_version('Gtk', '3.0'); gi.require_version('Gdk', '3.0'); gi.require_version('WebKit2', '4.0')" >/dev/null 2>&1; then
+    MISSING_PKGS+=(python3-gi gir1.2-gtk-3.0)
+    if command -v apt-cache >/dev/null 2>&1 && apt-cache show gir1.2-webkit2-4.1 >/dev/null 2>&1; then
+        MISSING_PKGS+=(gir1.2-webkit2-4.1)
+    else
+        MISSING_PKGS+=(gir1.2-webkit2-4.0)
+    fi
+fi
+
 if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
     echo "Eksik sistem paketleri kuruluyor: ${MISSING_PKGS[*]}"
     if command -v apt-get >/dev/null 2>&1; then
@@ -84,7 +94,11 @@ Icon=audio-wall
 Terminal=false
 Categories=AudioVideo;Graphics;
 StartupNotify=false
-Actions=SettingsWindow;DesktopMode;OverlayMode;StopApp;
+Actions=MusicMode;SettingsWindow;DesktopMode;OverlayMode;StopApp;
+
+[Desktop Action MusicMode]
+Name=Müzik Modu
+Exec=$BIN_DIR/audio-wall --music
 
 [Desktop Action SettingsWindow]
 Name=Ayarlar Penceresi
@@ -115,6 +129,18 @@ Categories=AudioVideo;Settings;
 StartupNotify=false
 EOF_S_DESK
 
+cat << EOF_M_DESK > "$APPS_DIR/audio-wall-music.desktop"
+[Desktop Entry]
+Type=Application
+Name=Audio Wall Müzik Modu
+Comment=Senkronize şarkı sözleri, albüm kapağı ve kenar ışığı
+Exec=$BIN_DIR/audio-wall --music
+Icon=audio-wall
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupNotify=false
+EOF_M_DESK
+
 if [ "$ENABLE_AUTOSTART" -eq 1 ]; then
     mkdir -p "$AUTOSTART_DIR"
     cat << EOF_AUTO > "$AUTOSTART_DIR/audio-wall.desktop"
@@ -135,6 +161,6 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" || true
 
 echo ""
-echo "Kurulum tamamlandı (v0.2.0)!"
-echo "  Uygulama menüsü: 'Audio Wall' ve 'Audio Wall Ayarları'"
-echo "  Terminalden ayarlar penceresi: $BIN_DIR/audio-wall --settings"
+echo "Kurulum tamamlandı (v0.2.1)!"
+echo "  Uygulama menüsü: 'Audio Wall', 'Audio Wall Ayarları' ve 'Audio Wall Müzik Modu'"
+echo "  Terminalden Müzik Modu: $BIN_DIR/audio-wall --music"

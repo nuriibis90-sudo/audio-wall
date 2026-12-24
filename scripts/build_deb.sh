@@ -46,7 +46,11 @@ Icon=audio-wall
 Terminal=false
 Categories=AudioVideo;Graphics;
 StartupNotify=false
-Actions=SettingsWindow;DesktopMode;OverlayMode;StopApp;
+Actions=MusicMode;SettingsWindow;DesktopMode;OverlayMode;StopApp;
+
+[Desktop Action MusicMode]
+Name=Müzik Modu
+Exec=/usr/bin/audio-wall --music
 
 [Desktop Action SettingsWindow]
 Name=Ayarlar Penceresi
@@ -77,18 +81,31 @@ Categories=AudioVideo;Settings;
 StartupNotify=false
 EOF_DEB_SDESK
 
+cat << 'EOF_DEB_MDESK' > "$STAGE/usr/share/applications/audio-wall-music.desktop"
+[Desktop Entry]
+Type=Application
+Name=Audio Wall Müzik Modu
+Comment=Senkronize şarkı sözleri, albüm kapağı ve kenar ışığı
+Exec=/usr/bin/audio-wall --music
+Icon=audio-wall
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupNotify=false
+EOF_DEB_MDESK
+
 cat << EOF_CTRL > "$STAGE/DEBIAN/control"
 Package: ${PKG_NAME}
 Version: ${VERSION}
 Section: graphics
 Priority: optional
 Architecture: all
-Depends: python3 (>= 3.11), python3-venv, python3-tk, pulseaudio-utils, playerctl, libgl1, libglfw3, x11-utils
+Depends: python3 (>= 3.11), python3-venv, python3-tk, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0, pulseaudio-utils, playerctl, libgl1, libglfw3, x11-utils
 Maintainer: Nuri Baran İbiş
 Description: Music-reactive multi-monitor edge glow wallpaper for Linux X11
  Captures system audio via PipeWire/PulseAudio loopback and extracts
  dominant colors from MPRIS players (such as Spotify) to render smooth
- GLSL edge glow waves across selected monitors, including a GUI settings menu.
+ GLSL edge glow waves across selected monitors, including a settings GUI
+ and an animated synced-lyrics Music Mode window powered by LRCLIB.
 EOF_CTRL
 
 cat << 'EOF_POSTINST' > "$STAGE/DEBIAN/postinst"

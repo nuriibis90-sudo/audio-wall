@@ -36,7 +36,7 @@ def _is_audio_wall_pid(pid: int) -> bool:
         return False
     try:
         cmdline = cmdline_path.read_bytes().decode("utf-8", errors="ignore")
-        if "--settings" in cmdline or "--list-monitors" in cmdline:
+        if "--settings" in cmdline or "--list-monitors" in cmdline or "--music" in cmdline or "music_bridge" in cmdline or "music_window" in cmdline:
             return False
         return "audio_wall" in cmdline or "audio-wall" in cmdline
     except OSError:
@@ -121,6 +121,8 @@ def main() -> None:
     parser.add_argument("--opaque", action="store_true", help="Şeffaf arka plan yerine koyu arka plan kullan")
     parser.add_argument("--no-album-colors", action="store_true", help="Albüm kapağı rengi çekmeyi devre dışı bırak")
     parser.add_argument("--settings", action="store_true", help="Görsel ayarlar penceresini aç")
+    parser.add_argument("--music", action="store_true", help="Müzik Modu penceresini aç")
+    parser.add_argument("--music-mode", choices=("large", "mini"), default="large", help="Müzik Modu başlangıç görünümü")
     parser.add_argument("--list-monitors", action="store_true", help="Algılanan monitörleri listele")
     parser.add_argument("--json", action="store_true", help="--list-monitors çıktısını JSON olarak ver")
     parser.add_argument("--stop", action="store_true", help="Arka planda çalışan audio-wall örneğini durdur")
@@ -136,6 +138,17 @@ def main() -> None:
         from .settings_gui import run_settings_gui
         run_settings_gui()
         return
+    if args.music:
+        sys_py = "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else "python3"
+        src_root = str(Path(__file__).resolve().parent.parent)
+        env = os.environ.copy()
+        existing_pp = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = f"{src_root}:{existing_pp}" if existing_pp else src_root
+        os.execvpe(
+            sys_py,
+            [sys_py, "-m", "audio_wall.music_window", "--mode", args.music_mode],
+            env,
+        )
     if args.list_monitors:
         mons = list_monitors()
         if args.json:

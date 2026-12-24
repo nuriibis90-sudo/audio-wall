@@ -443,6 +443,22 @@ def run_settings_gui() -> None:
         root.after(600, lambda: refresh_status(False))
 
     ttk.Button(btn_row, text="Durdur", style="Danger.TButton", command=on_stop).pack(side="left")
+    def on_open_music() -> None:
+        sys_py = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else "python3"
+        src_root = str(Path(__file__).resolve().parent.parent)
+        env = os.environ.copy()
+        existing_pp = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = f"{src_root}:{existing_pp}" if existing_pp else src_root
+        subprocess.Popen(
+            [sys_py, "-m", "audio_wall.music_window"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=env,
+            start_new_session=True,
+        )
+
+    ttk.Button(btn_row, text="Müzik Modu", command=on_open_music).pack(side="left", padx=(8, 0))
     ttk.Button(btn_row, text="Kaydet ve Uygula", style="Accent.TButton", command=on_apply).pack(side="right")
     ttk.Button(btn_row, text="Kaydet", command=on_save).pack(side="right", padx=(0, 8))
 
